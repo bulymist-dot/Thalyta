@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+  <title>Painel</title>
+  <style>
+:root{
+  --bg:#07050a;
+  --card:#0e0b13;
+  --muted:#a79ac0;
+  --accent:#9b4ef6;
+  --accent-2:#6a2be0;
+  --danger:#ff546e;
+  --glass: rgba(255,255,255,0.03);
+  --radius:14px;
+  --glass-2: rgba(255,255,255,0.02);
+}
+
+/* smooth, subtle blink used across welcome text and ilimitado badge */
+@keyframes gentleBlink {
+  0% { opacity: 1; transform: translateY(0); }
+  45% { opacity: 0.18; transform: translateY(0.6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.welcome-blink {
+  animation: gentleBlink 1.3s cubic-bezier(.2,.9,.2,1) infinite;
+}
+.badge.flash {
+  animation: gentleBlink 1.2s linear infinite;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+html,body{height:100%;background:linear-gradient(180deg,#0a0610 0%, #040203 100%);color:#fff;overflow:hidden;}
+.hidden{display:none !important}
+
+/* Fullscreen centered container for mobile-first */
+.fullscreen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+
+/* Welcome overlay */
+.welcome{
+  background:linear-gradient(180deg, rgba(10,7,16,0.96), rgba(5,3,8,0.96));
+  backdrop-filter:blur(6px);
+}
+.welcome-inner{display:flex;flex-direction:column;align-items:center;gap:18px;padding:30px;border-radius:18px;text-align:center;max-width:420px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,0.6)}
+.welcome-blink{font-weight:900;font-size:22px;color:var(--accent);letter-spacing:1.6px;text-transform:uppercase;transition:opacity .28s ease}
+.welcome-sub{color:var(--muted);font-weight:700}
+.enter-btn{
+  padding:12px 18px;border-radius:12px;background:linear-gradient(90deg,var(--accent),var(--accent-2));border:0;color:#fff;font-weight:800;box-shadow:0 10px 30px rgba(107,45,216,0.24);min-width:150px;transform:translateY(0);transition:transform .22s ease;
+}
+.enter-btn:active{transform:translateY(2px)}
+.welcome.fade-out{animation:fadeOut .48s ease forwards}
+
+/* main card */
+#app{display:flex;align-items:center;justify-content:center;padding:18px;height:100%}
+.card{
+  width:100%;
+  max-width:420px;
+  background: linear-gradient(180deg, rgba(20,14,30,0.9), rgba(14,11,22,0.95));
+  border-radius:18px;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+  padding:18px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  align-items:stretch;
+  transform-origin:center;
+  animation:cardPop .45s cubic-bezier(.2,.9,.2,1);
+}
+
+.title{margin:0;font-size:18px;text-align:center;color:var(--accent);letter-spacing:0.6px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}
+.title::before{content:'•';color:var(--accent-2);font-size:10px;transform:translateY(-2px)}
+
+/* status banner */
+.status-banner{
+  padding:8px 12px;border-radius:10px;background:linear-gradient(90deg, rgba(155,78,246,0.12), rgba(106,43,224,0.08));color:var(--muted);font-weight:700;display:flex;justify-content:center;align-items:center;
+  transition:transform .36s ease,opacity .36s ease;
+  transform:translateY(-8px);opacity:0;
+}
+.status-banner.show{transform:translateY(0);opacity:1}
+.status-banner.hide{transform:translateY(-10px);opacity:0}
+
+/* provider row */
+.provider-row{
+  display:flex;
+  gap:8px;
+  justify-content:center;
+}
+.provider{
+  flex:1;min-width:0;padding:10px 12px;border-radius:12px;background:var(--glass);color:var(--muted);border:1px solid rgba(255,255,255,0.02);font-weight:700;
+}
+.provider.active{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 8px 26px rgba(106,43,224,0.18);transform:translateY(-3px)}
+
+/* inputs */
+.input-label{font-size:12px;color:var(--muted);margin-left:2px;}
+input[type="text"], input[type="tel"], input{
+  appearance:none;-webkit-appearance:none;width:100%;padding:14px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.04);background:var(--glass-2);color:#fff;font-size:15px;outline:none;transition:box-shadow .18s ease;
+}
+input:focus{box-shadow:0 8px 24px rgba(106,43,224,0.12)}
+
+/* row and badge */
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.checkbox{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:700;font-size:13px}
+.checkbox input{width:18px;height:18px;border-radius:4px}
+.badge{padding:8px 12px;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;font-weight:800;letter-spacing:1px;box-shadow:0 8px 26px rgba(107,45,216,0.18);min-width:100px;text-align:center}
+
+/* error */
+.error{color:var(--danger);font-weight:800;font-size:13px;text-align:center;padding:8px 10px;border-radius:10px;background:rgba(255,84,110,0.06);}
+
+/* actions */
+.actions{display:flex;gap:10px}
+.btn{flex:1;padding:12px;border-radius:12px;border:0;background:transparent;color:#fff;font-weight:800;cursor:pointer}
+.btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));box-shadow:0 10px 30px rgba(93,43,214,0.18)}
+
+/* saved list */
+.saved-title{font-size:13px;color:var(--muted);margin-top:4px;text-align:left}
+.saved-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;max-height:180px;overflow:auto;padding-right:6px}
+.saved-item{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:12px;background:rgba(255,255,255,0.02);font-weight:700;font-size:14px;color:#fff}
+.saved-item .meta{color:var(--muted);font-weight:600;font-size:12px}
+.small-btn{background:transparent;border:0;color:var(--danger);font-weight:800;padding:6px 8px;border-radius:10px;cursor:pointer}
+
+/* animations */
+@keyframes cardPop{0%{transform:scale(.98);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes fadeOut{to{opacity:0;transform:translateY(-8px)}}
+
+/* responsive */
+@media (max-width:420px){
+  .card{padding:14px;border-radius:14px}
+  .title{font-size:16px}
+}
+  </style>
+
+  <script type="importmap">
+  {
+    "imports": {}
+  }
+  </script>
+</head>
+<body>
+  <div id="welcome" class="welcome fullscreen">
+    <div class="welcome-inner">
+      <div id="welcomeBlink" class="welcome-blink">SENHORITA THALYTA</div>
+      <div class="welcome-sub">bem vinda</div>
+      <button id="enterBtn" class="enter-btn">Entrar</button>
+    </div>
+  </div>
+
+  <main id="app" class="hidden">
+    <div class="card" role="form" aria-labelledby="panel-title">
+      <h2 id="panel-title" class="title">Painel de Ban</h2>
+
+      <div id="statusBanner" class="status-banner hidden" role="status" aria-live="polite">
+        <span id="statusText"></span>
+      </div>
+
+      <div class="provider-row" role="radiogroup" aria-label="Selecionar serviço">
+        <button class="provider active" data-provider="whatsapp" aria-pressed="true">WhatsApp</button>
+        <button class="provider" data-provider="instagram" aria-pressed="false">Instagram</button>
+      </div>
+
+      <label class="input-label" for="number">Número (com + e código)</label>
+      <input id="number" inputmode="tel" autocomplete="tel" placeholder="+5511999999999" />
+
+      <div class="row">
+        <label class="checkbox">
+          <input id="unlimited" type="checkbox" />
+          Acesso ilimitado
+        </label>
+        <div id="ilimitadoBadge" class="badge hidden">ILIMITADO</div>
+      </div>
+
+      <div id="error" class="error hidden">Número inválido. Insira no formato +5511999999999</div>
+
+      <div class="actions">
+        <button id="saveBtn" class="btn primary">Salvar & Registrar</button>
+        <button id="clearBtn" class="btn">Limpar</button>
+      </div>
+
+      <div class="saved-title">Salvos</div>
+      <ul id="savedList" class="saved-list" aria-live="polite"></ul>
+    </div>
+  </main>
+
+  <script type="module">
+  /*
+    IMPORTANT: I will NOT implement or enable any real-world spamming, banning, or
+    actions that target third-party services or people. This file consolidates the
+    local-recording logic into index.html so the app runs standalone, and it
+    explicitly refuses to perform any external harmful actions.
+  */
+
+  const welcome = document.getElementById('welcome');
+  const enterBtn = document.getElementById('enterBtn');
+  const welcomeBlink = document.getElementById('welcomeBlink');
+  const appMain = document.getElementById('app');
+
+  const providers = Array.from(document.querySelectorAll('.provider'));
+  const numberInput = document.getElementById('number');
+  const unlimitedCheckbox = document.getElementById('unlimited');
+  const ilimitadoBadge = document.getElementById('ilimitadoBadge');
+  const saveBtn = document.getElementById('saveBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const errorBox = document.getElementById('error');
+  const savedList = document.getElementById('savedList');
+  const statusBanner = document.getElementById('statusBanner');
+  const statusText = document.getElementById('statusText');
+
+  const STORAGE_KEY = 'banpanel_v1_safe';
+
+  // state
+  let state = {
+    provider: 'whatsapp',
+    number: '',
+    unlimited: false,
+    saved: [],
+    user: 'thalyta' // saved username per request
+  };
+
+  // WebAudio for gentle feedback
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function clickSound(){
+    try{
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(440, audioCtx.currentTime);
+      g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      g.gain.exponentialRampToValueAtTime(0.12, audioCtx.currentTime + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.35);
+      o.start();
+      o.stop(audioCtx.currentTime + 0.36);
+    }catch(e){}
+  }
+  function successTone(){
+    try{
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(620, audioCtx.currentTime);
+      g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      g.gain.exponentialRampToValueAtTime(0.14, audioCtx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.45);
+      o.start();
+      o.stop(audioCtx.currentTime + 0.5);
+    }catch(e){}
+  }
+
+  // storage
+  function load(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw) state = Object.assign(state, JSON.parse(raw));
+    }catch(e){}
+    render();
+  }
+  function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+  // render UI from state
+  function render(){
+    providers.forEach(btn=>{
+      const active = btn.dataset.provider === state.provider;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    numberInput.value = state.number || '';
+    unlimitedCheckbox.checked = !!state.unlimited;
+    ilimitadoBadge.classList.toggle('hidden', !state.unlimited);
+
+    if(state.unlimited){ startFlash(); } else { stopFlash(); }
+
+    savedList.innerHTML = '';
+    (state.saved || []).slice().reverse().forEach((item, idx)=>{
+      const li = document.createElement('li');
+      li.className = 'saved-item';
+      li.innerHTML = `
+        <div>
+          <div class="saved-number">${item.number}</div>
+          <div class="meta">${item.provider.toUpperCase()} • ${item.unlimited ? 'ILIMITADO' : 'temporário'}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="small-btn open" data-index="${idx}">Abrir</button>
+          <button class="small-btn del" data-index="${idx}">Remover</button>
+        </div>
+      `;
+      savedList.appendChild(li);
+    });
+  }
+
+  // provider selection
+  providers.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      clickSound();
+      providers.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      state.provider = btn.dataset.provider;
+      saveState();
+      render();
+    });
+  });
+
+  // validation
+  function validateNumber(v){
+    if(!v) return false;
+    const m = v.trim();
+    if(!m.startsWith('+')) return false;
+    const digits = m.slice(1).replace(/\D/g,'');
+    return digits.length >= 8 && digits.length <= 15 && /^\+\d+$/.test('+'+digits);
+  }
+
+  function showError(msg){
+    errorBox.textContent = msg;
+    errorBox.classList.remove('hidden');
+    numberInput.classList.add('invalid');
+  }
+
+  function hideError(){
+    errorBox.classList.add('hidden');
+    numberInput.classList.remove('invalid');
+  }
+
+  // flashing badge
+  function startFlash(){
+    ilimitadoBadge.classList.add('flash');
+  }
+  function stopFlash(){
+    ilimitadoBadge.classList.remove('flash');
+    ilimitadoBadge.style.opacity = '1';
+  }
+
+  // NOTE: This app only records entries locally and does not perform external actions.
+  function recordAction(entry){
+    state.saved = state.saved || [];
+    state.saved.push(entry);
+    if(state.saved.length > 200) state.saved = state.saved.slice(-200);
+    saveState();
+    render();
+
+    statusText.textContent = `AÇÃO REGISTRADA: ${entry.provider.toUpperCase()} — ${entry.number}`;
+    statusBanner.classList.remove('hidden');
+    statusBanner.classList.add('show');
+    successTone();
+
+    setTimeout(()=>{
+      statusText.textContent = `${entry.provider.toUpperCase()} — ${entry.number} — concluído (registrado)`;
+      setTimeout(()=>{
+        statusBanner.classList.remove('show');
+        statusBanner.classList.add('hide');
+        setTimeout(()=>{ statusBanner.classList.add('hidden'); statusBanner.classList.remove('hide'); }, 600);
+      }, 1400);
+    }, 900);
+  }
+
+  // actions
+  saveBtn.addEventListener('click', ()=>{
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+
+    const num = numberInput.value.trim();
+    if(!validateNumber(num)){
+      showError('Número inválido. Insira no formato +5511999999999');
+      return;
+    }
+    hideError();
+
+    const entry = {
+      provider: state.provider,
+      number: num,
+      unlimited: !!unlimitedCheckbox.checked,
+      createdAt: Date.now(),
+      user: state.user
+    };
+
+    // IMPORTANT: keep this safe — record locally only
+    recordAction(entry);
+
+    // reset number but keep provider/unlimited
+    state.number = '';
+    saveState();
+    render();
+  });
+
+  clearBtn.addEventListener('click', ()=>{
+    numberInput.value = '';
+    state.number = '';
+    hideError();
+    saveState();
+    render();
+  });
+
+  // live input and blur validation
+  numberInput.addEventListener('input', (e)=>{
+    state.number = e.target.value;
+    saveState();
+  });
+  numberInput.addEventListener('blur', ()=>{
+    if(state.number && !validateNumber(state.number)){
+      showError('Número inválido. Insira no formato +5511999999999');
+    }else{
+      hideError();
+    }
+  });
+
+  // unlimited toggle
+  unlimitedCheckbox.addEventListener('change', (e)=>{
+    state.unlimited = e.target.checked;
+    saveState();
+    render();
+  });
+
+  // saved list actions
+  savedList.addEventListener('click', (e)=>{
+    const openBtn = e.target.closest('.open');
+    const delBtn = e.target.closest('.del');
+    if(openBtn){
+      const idx = parseInt(openBtn.dataset.index,10);
+      const realIndex = state.saved.length - 1 - idx;
+      const item = state.saved[realIndex];
+      if(item){
+        clickSound();
+        state.provider = item.provider;
+        state.number = item.number;
+        state.unlimited = item.unlimited;
+        saveState();
+        render();
+      }
+    }else if(delBtn){
+      const idx = parseInt(delBtn.dataset.index,10);
+      const realIndex = state.saved.length - 1 - idx;
+      state.saved.splice(realIndex,1);
+      saveState();
+      render();
+    }
+  });
+
+  // welcome / fullscreen handling
+  function goFullscreenIfPossible(){
+    const el = document.documentElement;
+    if(el.requestFullscreen) el.requestFullscreen().catch(()=>{});
+    else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  }
+  enterBtn.addEventListener('click', ()=>{
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    successTone();
+    welcome.classList.add('fade-out');
+    setTimeout(()=>{ welcome.classList.add('hidden'); appMain.classList.remove('hidden'); appMain.classList.add('fade-in'); render(); }, 520);
+    goFullscreenIfPossible();
+  });
+
+  // small blink animation for welcome text
+  (function startWelcomeBlink(){
+    let on = true;
+    setInterval(()=>{
+      welcomeBlink.style.opacity = on ? '1' : '0.18';
+      on = !on;
+    }, 650);
+  })();
+
+  // initial load
+  load();
+  </script>
+</body>
+</html>
